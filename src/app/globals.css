@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root {
+  --ns-bg: #f6f7fd;
+  --ns-surface: #ffffff;
+  --ns-ink: #0f172a;
+  --ns-ink-muted: #52607a;
+  --ns-ink-soft: #75829c;
+  --ns-border: rgba(203, 213, 240, 0.72);
+  --ns-accent-indigo: #5b38f5;
+  --ns-accent-blue: #3f68ff;
+  --ns-accent-sky: #0ea5e9;
+  --ns-shadow-nav: 0 10px 30px rgba(79, 70, 229, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --ns-shadow-card: 0 16px 42px rgba(71, 85, 138, 0.07), 0 2px 8px rgba(15, 23, 42, 0.03);
+  --ns-shadow-hero: 0 28px 65px rgba(79, 70, 229, 0.14), 0 6px 18px rgba(15, 23, 42, 0.04);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ns-bg);
+  color: var(--ns-ink);
+  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Signature luminous pastel mesh canvas matching the Figma shots */
+.ns-hero-mesh {
+  background-color: #f6f7fd;
+  background-image:
+    radial-gradient(62% 52% at 86% 24%, rgba(190, 230, 255, 0.62) 0%, rgba(190, 230, 255, 0) 68%),
+    radial-gradient(48% 48% at 14% 22%, rgba(214, 206, 255, 0.52) 0%, rgba(214, 206, 255, 0) 70%),
+    radial-gradient(44% 40% at 50% 88%, rgba(255, 240, 198, 0.55) 0%, rgba(255, 240, 198, 0) 72%),
+    radial-gradient(38% 36% at 62% 18%, rgba(250, 218, 244, 0.42) 0%, rgba(250, 218, 244, 0) 72%);
+}
+
+.ns-section-glow {
+  position: relative;
+}
+
+.ns-app-canvas {
+  background-color: #f6f7fd;
+  background-image:
+    radial-gradient(50% 40% at 92% 6%, rgba(190, 230, 255, 0.45) 0%, rgba(190, 230, 255, 0) 70%),
+    radial-gradient(45% 40% at 8% 12%, rgba(214, 206, 255, 0.42) 0%, rgba(214, 206, 255, 0) 70%),
+    radial-gradient(45% 38% at 78% 82%, rgba(250, 218, 244, 0.32) 0%, rgba(250, 218, 244, 0) 70%);
+}
+
+/* Signature pastel diagonal gradient cards from Figma Screenshots 2 & 3 */
+.ns-pastel-card {
+  background: linear-gradient(138deg, #bde8ff 0%, #d8d9ff 52%, #fbe0f7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.ns-pastel-card-alt {
+  background: linear-gradient(138deg, #c6e6ff 0%, #dfdcff 48%, #ffe4f2 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.ns-pastel-card-cool {
+  background: linear-gradient(138deg, #b9e9ff 0%, #c8daff 52%, #f4def8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.ns-pastel-card-warm {
+  background: linear-gradient(138deg, #d7d5ff 0%, #c4e4ff 52%, #ffdcf0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Primary indigo -> cobalt -> cyan pill CTA matching Figma Screenshot 1 */
+.ns-btn-primary {
+  background: linear-gradient(96deg, #5e35f5 0%, #3d6bff 54%, #0ca5f2 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(74, 72, 245, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.ns-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 32px rgba(61, 107, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.ns-btn-primary:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+.ns-btn-secondary {
+  background: rgba(255, 255, 255, 0.92);
+  color: #4f46e5;
+  border: 1px solid rgba(129, 140, 248, 0.42);
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.06);
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.ns-btn-secondary:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.65);
+  transform: translateY(-1px);
+}
+
+/* Floating eyebrow pill badge */
+.ns-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(206, 212, 248, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.38rem 0.9rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5542eb;
+  box-shadow: 0 4px 16px rgba(91, 56, 245, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+/* Elevated white card */
+.ns-white-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(214, 221, 242, 0.72);
+  box-shadow: var(--ns-shadow-card);
+}
+
+/* Floating pill nav */
+.ns-floating-nav {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(226, 232, 248, 0.9);
+  box-shadow: var(--ns-shadow-nav);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Subtle pulsing live indicator dot */
+@keyframes ns-pulse-soft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.ns-pulse-dot {
+  animation: ns-pulse-soft 1.8s ease-in-out infinite;
+}
+
+@keyframes ns-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ns-wave-bar {
+  animation: ns-wave 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-pulse-dot,
+  .ns-wave-bar {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
