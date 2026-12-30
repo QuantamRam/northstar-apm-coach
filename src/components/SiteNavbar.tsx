@@ -55,7 +55,7 @@ export function SiteNavbar({ activePath = "/" }: { activePath?: string }) {
     { href: "/practice", label: "Tracks" },
     { href: "/rubric", label: "Rubric" },
     { href: "/dashboard", label: "Scorecards" },
-    { href: "/#playbooks", label: "Resources" },
+    { href: "/case-study", label: "Case Study & PRD" },
   ];
 
   return (

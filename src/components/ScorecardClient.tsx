@@ -62,6 +62,8 @@ export function ScorecardClient({
   initialSession: InterviewSession | null;
 }) {
   const router = useRouter();
+  const [resolvedId, setResolvedId] = useState<string>(sessionId);
+  const [hydrating, setHydrating] = useState<boolean>(!initialSession);
   const [session, setSession] = useState<InterviewSession | null>(initialSession);
   const [copied, setCopied] = useState(false);
   const [launchingDrill, setLaunchingDrill] = useState<string | null>(null);
@@ -74,13 +76,52 @@ export function ScorecardClient({
   } | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    const tail = parts[parts.length - 1];
+    if (tail && tail !== "report" && tail !== sessionId) {
+      setResolvedId(tail);
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
     if (session) {
       saveLocalSession(session);
+      setHydrating(false);
       return;
     }
-    const local = getLocalSession(sessionId);
-    if (local) setSession(local);
-  }, [session, sessionId]);
+
+    let cancelled = false;
+    async function load() {
+      const local = getLocalSession(resolvedId);
+      if (local && !cancelled) {
+        setSession(local);
+        setHydrating(false);
+        return;
+      }
+
+      if (resolvedId && resolvedId !== "report") {
+        try {
+          const res = await fetch(`/api/sessions/${encodeURIComponent(resolvedId)}`);
+          if (res.ok) {
+            const d = (await res.json()) as { session?: InterviewSession };
+            if (d.session && !cancelled) {
+              setSession(d.session);
+              saveLocalSession(d.session);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (!cancelled) setHydrating(false);
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [session, resolvedId]);
 
   const scorecard = session?.scorecard;
 
@@ -154,6 +195,24 @@ export function ScorecardClient({
     navigator.clipboard?.writeText(lines.join("\n"));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  if (hydrating) {
+    return (
+      <div className="min-h-screen ns-app-canvas">
+        <div className="pt-1">
+          <SiteNavbar activePath="/dashboard" />
+        </div>
+        <div className="mx-auto max-w-md px-4 py-24 text-center">
+          <div className="ns-white-card rounded-3xl p-8">
+            <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-600" />
+            <p className="mt-3 text-sm font-medium text-slate-600">
+              Loading your scorecard...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!session || !scorecard) {

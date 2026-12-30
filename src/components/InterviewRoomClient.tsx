@@ -39,6 +39,8 @@ export function InterviewRoomClient({
   prompt: PublicPrompt | null;
 }) {
   const router = useRouter();
+  const [resolvedId, setResolvedId] = useState<string>(sessionId);
+  const [hydrating, setHydrating] = useState<boolean>(!initialSession);
   const [session, setSession] = useState<InterviewSession | null>(initialSession);
   const [promptData, setPromptData] = useState<PublicPrompt | null>(prompt);
   const [remaining, setRemaining] = useState<number>(
@@ -55,27 +57,69 @@ export function InterviewRoomClient({
 
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Fallback hydration from localStorage if server restarted or serverless cold start
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    const tail = parts[parts.length - 1];
+    if (tail && tail !== "room" && tail !== sessionId) {
+      setResolvedId(tail);
+    }
+  }, [sessionId]);
+
+  // Hydrate from localStorage or server API (supports Netlify static export + warm functions)
   useEffect(() => {
     if (session) {
       saveLocalSession(session);
+      setHydrating(false);
       return;
     }
-    const local = getLocalSession(sessionId);
-    if (local) {
-      setSession(local);
-      setRemaining(local.remainingSeconds);
-      if (!promptData) {
-        fetch(`/api/prompts`)
-          .then((r) => r.json())
-          .then((d: { prompts: PublicPrompt[] }) => {
-            const match = d.prompts.find((p) => p.id === local.promptId);
-            if (match) setPromptData(match);
-          })
-          .catch(() => {});
+
+    let cancelled = false;
+    async function load() {
+      const local = getLocalSession(resolvedId);
+      if (local && !cancelled) {
+        setSession(local);
+        setRemaining(local.remainingSeconds);
+        setHydrating(false);
+        if (!promptData) {
+          fetch("/api/prompts")
+            .then((r) => r.json())
+            .then((d: { prompts: PublicPrompt[] }) => {
+              const match = d.prompts?.find((p) => p.id === local.promptId);
+              if (match && !cancelled) setPromptData(match);
+            })
+            .catch(() => {});
+        }
+        return;
       }
+
+      if (resolvedId && resolvedId !== "room") {
+        try {
+          const res = await fetch(`/api/sessions/${encodeURIComponent(resolvedId)}`);
+          if (res.ok) {
+            const d = (await res.json()) as {
+              session?: InterviewSession;
+              prompt?: PublicPrompt | null;
+            };
+            if (d.session && !cancelled) {
+              setSession(d.session);
+              setRemaining(d.session.remainingSeconds);
+              saveLocalSession(d.session);
+              if (d.prompt) setPromptData(d.prompt);
+            }
+          }
+        } catch {
+          // ignore cleanly
+        }
+      }
+      if (!cancelled) setHydrating(false);
     }
-  }, [session, sessionId, promptData]);
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [session, resolvedId, promptData]);
 
   // Auto-scroll transcript on new turn
   useEffect(() => {
@@ -175,6 +219,19 @@ export function InterviewRoomClient({
       });
       setEvaluating(false);
     }
+  }
+
+  if (hydrating) {
+    return (
+      <div className="min-h-screen ns-app-canvas px-4 py-24 text-center">
+        <div className="ns-white-card mx-auto max-w-md rounded-3xl p-8">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-600" />
+          <p className="mt-3 text-sm font-medium text-slate-600">
+            Loading your mock interview room...
+          </p>
+        </div>
+      </div>
+    );
   }
 
   if (!session) {

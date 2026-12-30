@@ -1,7 +1,8 @@
-import { getServerSession } from "@/lib/server-store";
 import { ScorecardClient } from "@/components/ScorecardClient";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return [{ sessionId: "report" }];
+}
 
 export default async function ScorecardPage({
   params,
@@ -9,7 +10,6 @@ export default async function ScorecardPage({
   params: Promise<{ sessionId: string }>;
 }) {
   const { sessionId } = await params;
-  const session = (await getServerSession(sessionId)) ?? null;
 
-  return <ScorecardClient sessionId={sessionId} initialSession={session} />;
+  return <ScorecardClient sessionId={sessionId} initialSession={null} />;
 }

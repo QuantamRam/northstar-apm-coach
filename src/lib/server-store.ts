@@ -1,8 +1,14 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import type { InterviewSession } from "@/lib/types";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), ".northstar-data")
+  : path.join(process.cwd(), ".data");
 const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
 
 // Process-level memory cache so rapid updates stay consistent even if filesystem is read-only

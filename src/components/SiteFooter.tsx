@@ -54,8 +54,8 @@ export function SiteFooter() {
           <Link href="/practice?track=ai-strategy" className="text-slate-600 hover:text-indigo-700">
             AI Product Strategy
           </Link>
-          <Link href="/#how-it-works" className="text-slate-600 hover:text-indigo-700">
-            How It Works
+          <Link href="/case-study" className="text-slate-600 hover:text-indigo-700">
+            Case Study &amp; PRD
           </Link>
           <Link href="/api/health" className="text-slate-600 hover:text-indigo-700">
             API Status
