@@ -12,10 +12,10 @@
 
 [[redirects]]
   from = "/interview/*"
-  to = "/interview/room/index.html"
+  to = "/interview/room.html"
   status = 200
 
 [[redirects]]
   from = "/scorecard/*"
-  to = "/scorecard/report/index.html"
+  to = "/scorecard/report.html"
   status = 200
